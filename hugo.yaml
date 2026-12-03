@@ -4,36 +4,37 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 baseURL: https://gnshb.github.io/
-title: Ganesh Balaji            # your name: sidebar, browser tabs, footer
+title: Ganesh Balaji            # your name: sidebar and browser tabs
 locale: en
 
 params:
-  # One line under your name in the sidebar.
-  tagline: Computational engineering undergrad at IIT Madras
+  # Optional line under your name in the sidebar. Empty = no line.
+  tagline: ""
 
   # Used by search engines and link previews.
   description: Ganesh Balaji, computational engineering undergrad at IIT Madras.
 
   # Optional photo for the sidebar. Put the file in static/ and point to it,
-  # e.g. "/images/me.jpg" for static/images/me.jpg. Empty = show the logo mark.
-  photo: ""
+  # e.g. "/images/me.jpg" for static/images/me.jpg. Empty = no photo.
+  photo: /images/me.jpg
 
-  # Sections previewed on the home page. Entries marked `featured: true` are
-  # shown; if a section has none featured, its three newest entries are.
-  homeSections: [research, projects]
+  # Sections previewed under the text on the home page, e.g. [research].
+  # Empty = the home page is just its text. Entries marked `featured: true`
+  # are shown; if a section has none featured, its three newest entries are.
+  homeSections: []
 
-  # Links in the sidebar (and the footer on phones), in this order.
+  # Links in the sidebar (under your name on phones), in this order.
   links:
+    - name: email
+      url: mailto:ganeshb2787@gmail.com
     - name: github
       url: https://github.com/gnshb
-    - name: x
-      url: https://x.com/wannabegeometer
-    - name: math.se
+    - name: google scholar
+      url: https://scholar.google.com/citations?user=V9hpPZQAAAAJ
+    - name: mathstackexchange
       url: https://math.stackexchange.com/users/734160/datboi
-    # - name: email
-    #   url: mailto:you@example.com
-    # - name: scholar
-    #   url: https://scholar.google.com/citations?user=XXXX
+    - name: twitter
+      url: https://x.com/wannabegeometer
     # - name: cv
     #   url: /cv.pdf                # put cv.pdf in static/
 
@@ -41,10 +42,11 @@ params:
 menus:
   main:
     - { name: home,     pageRef: /,         weight: 1 }
-    - { name: about,    pageRef: /about,    weight: 2 }
     - { name: research, pageRef: /research, weight: 3 }
     - { name: projects, pageRef: /projects, weight: 4 }
-    # - { name: blog,   pageRef: /blog,     weight: 5 }
+    - { name: photos,   pageRef: /photos,   weight: 5 }
+    - { name: cv,       pageRef: /cv,       weight: 6 }
+    # - { name: blog,   pageRef: /blog,     weight: 8 }
 
 # ── You shouldn't need to change anything below this line. ──────────────────
 

@@ -23,6 +23,12 @@ else
   echo "Hugo isn't installed, so skipping the local check (GitHub will still build the site)."
 fi
 
+# Strip hidden metadata (location, camera, dates) from every image first.
+if ! ./strip-metadata.sh; then
+  echo "Nothing was committed: the images couldn't be checked or cleaned. See above."
+  exit 1
+fi
+
 git add -A
 if git diff --cached --quiet; then
   echo "Nothing to publish."

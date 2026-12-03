@@ -1,5 +1,5 @@
 ---
-title: Research
+title: research
 ---
 
-_A sentence or two about your research interests. Each entry below is one file in `content/research/`._
+a collection of my research work

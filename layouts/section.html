@@ -17,7 +17,9 @@
     {{- end }}
   </ol>
   {{- else }}
-  <p class="empty">Nothing here yet.</p>
+  {{- if not .Content }}
+  <p class="empty">nothing here yet.</p>
+  {{- end }}
   {{- end }}
 </article>
 {{ end }}

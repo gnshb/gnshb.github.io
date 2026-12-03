@@ -1,0 +1,22 @@
+{{- /* A small icon for a link, chosen by the link's name in hugo.yaml.
+      Names without an icon of their own get a generic link icon. */ -}}
+{{- $name := lower . -}}
+{{- if in (slice "math.se" "mse" "math stackexchange" "mathstackexchange") $name -}}
+<img class="icon" src="{{ "images/mse.svg" | relURL }}" alt="" width="16" height="16">
+{{- else -}}
+<svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+{{- if eq $name "github" }}
+  <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+{{- else if in (slice "x" "twitter") $name }}
+  <path fill="currentColor" transform="scale(.6667)" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
+{{- else if in (slice "email" "mail") $name }}
+  <path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M1.7 3.2h12.6v9.6H1.7zM1.7 3.9 8 8.9l6.3-5"/>
+{{- else if in (slice "cv" "resume") $name }}
+  <path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" d="M3.2 1.2h6.3l3.3 3.3v10.3H3.2zM9.3 1.4v3.3h3.3M5.6 8h4.8M5.6 10.8h4.8"/>
+{{- else if in (slice "scholar" "google scholar") $name }}
+  <path fill="currentColor" d="M8 1.5 0 6l8 4.5L14.5 6.8V11H16V6zM3.3 9.2v2.6C3.3 13 5.4 14.5 8 14.5s4.7-1.5 4.7-2.7V9.2L8 11.9z"/>
+{{- else }}
+  <path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M6.8 9.2a3 3 0 0 0 4.3 0l2.3-2.3a3 3 0 0 0-4.3-4.3l-.9.9M9.2 6.8a3 3 0 0 0-4.3 0L2.6 9.1a3 3 0 0 0 4.3 4.3l.9-.9"/>
+{{- end }}
+</svg>
+{{- end -}}

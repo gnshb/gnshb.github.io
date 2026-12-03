@@ -1,18 +1,16 @@
-// Light/dark theme. Follows the system setting until the visitor picks one
-// with the toggle; the choice is remembered in localStorage.
-(function () {
+// Night and day. The sky above the tree is the switch (in windows too narrow
+// for the tree, a small moon/sun button at the end of the menu): click it and the moon
+// sets, the sun rises and the colours change (and the other way round).
+// Night is the default; the choice is remembered in the browser.
+document.addEventListener("click", function (event) {
+  if (!event.target.closest(".sky, .theme-toggle")) return;
   var root = document.documentElement;
-  try {
-    var saved = localStorage.getItem("theme");
-    if (saved === "light" || saved === "dark") root.dataset.theme = saved;
-  } catch (e) {}
-
-  document.addEventListener("click", function (event) {
-    if (!event.target.closest(".theme-toggle")) return;
-    var dark = root.dataset.theme
-      ? root.dataset.theme === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-  });
-})();
+  var theme = root.dataset.theme === "light" ? "dark" : "light";
+  root.classList.add("theme-fade");            // fade the colours instead of snapping
+  root.dataset.theme = theme;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = theme === "light" ? "#fcfcfa" : "#101214";
+  try { localStorage.setItem("theme", theme); } catch (e) {}
+  clearTimeout(window.themeFade);
+  window.themeFade = setTimeout(function () { root.classList.remove("theme-fade"); }, 1700);
+});

@@ -1,12 +1,13 @@
 ---
-title: Hi, I'm Ganesh.
+title: home
 ---
 
-I'm an undergraduate studying computational engineering at [IIT Madras](https://www.iitm.ac.in/).
+i am an undergraduate studying computational and chemical engineering (integrated dual degree) at IIT Madras.
 
-_This is the first thing visitors read. Replace it with two or three sentences on what you work on, what you're curious about, and what you're looking for._
+currently i am working on my master's thesis trying to speed up the vortex method, which is a reformulation of the usual navier-stokes that discretizes the vorticity field rather than velocity. [research](/research/) and [projects](/projects/) contain some more stuff i have worked on.
 
-## News
+i enjoy stem in general, and like to read math on my own. some time ago i organized and led a group at the university to learn category theory together.
 
-Sep 2026
-: Rebuilt this website.
+i was a part of [horizon](https://horizoniitm.github.io/), the physics and astronomy club, for a long time. i find visual astronomy to be a great way to spend an entire night somewhere far away. here are some [photos](/photos/#astronomy) from such nights.
+
+some hobbies: i like all racquet sports, and play tennis and basketball semi-regularly. i am trying to learn to play the violin. i also watch and quote seinfeld obsessively.

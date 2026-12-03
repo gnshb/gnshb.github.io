@@ -1,0 +1,6 @@
+{{- /* One drawing of the tree, in its night and day versions, stacked. */ -}}
+{{- $height := index (findRESubmatch `viewBox="0 0 \d+ (\d+)"` (os.ReadFile (printf "%s/%s" .dir .name)) 1) 0 1 -}}
+<span class="tree-pic">
+  <img class="night" src="{{ printf "images/tree/night/%s" .name | relURL }}" alt="" width="260" height="{{ $height }}">
+  <img class="day" src="{{ printf "images/tree/day/%s" .name | relURL }}" alt="" width="260" height="{{ $height }}">
+</span>

@@ -4,13 +4,14 @@
   {{- partial "head.html" . }}
 </head>
 <body>
-  <a class="skip-link" href="#content">Skip to content</a>
+  <a class="skip-link" href="#content">skip to content</a>
   <div class="shell">
     {{- partial "rail.html" . }}
+    {{- partial "nav.html" . }}
     <main id="content" class="main">
       {{- block "main" . }}{{ end }}
     </main>
-    {{- partial "footer.html" . }}
+    {{- partial "tree.html" . }}
   </div>
 </body>
 </html>

@@ -1,12 +1,12 @@
-{{- /* Authors (your own name in bold), venue and tags. Authors and venue accept Markdown. */ -}}
+{{- /* Status or publication line (venue), then guides or authors (your own name in bold), then tags. Authors and venue accept Markdown. */ -}}
+{{- with .Params.venue }}
+<p class="entry-venue">{{ $.RenderString . }}</p>
+{{- end }}
 {{- with .Params.authors }}
   {{- $authors := cond (reflect.IsSlice .) (delimit . ", ") . }}
   {{- $authors = $.RenderString $authors | string }}
-  {{- $authors = replace $authors site.Title (printf "<strong>%s</strong>" site.Title) }}
+  {{- $authors = replaceRE (printf "(?i)(%s)" site.Title) "<strong>$1</strong>" $authors }}
 <p class="entry-authors">{{ $authors | safeHTML }}</p>
-{{- end }}
-{{- with .Params.venue }}
-<p class="entry-venue">{{ $.RenderString . }}</p>
 {{- end }}
 {{- with .Params.tags }}
 <p class="entry-tags">{{ delimit . " · " }}</p>

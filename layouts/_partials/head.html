@@ -16,26 +16,18 @@
 {{- end }}
 <meta name="twitter:card" content="summary">
 
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#101214">
+{{- /* Night is the default; if the visitor chose day (by clicking the sky),
+      apply it before the page paints so there is no flash. */}}
+<script>try{if(localStorage.getItem("theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#fcfcfa"}}catch(e){}</script>
 
-{{- /* Theme switcher: runs before the page paints, so there's no flash of the wrong theme. */}}
-{{- with resources.Get "js/theme.js" | minify }}
-<script>{{ .Content | safeJS }}</script>
-{{- end }}
-
-<link rel="preload" href="{{ "fonts/newsreader-roman-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ "fonts/ibm-plex-mono-400-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- $css := slice (resources.Get "css/fonts.css") (resources.Get "css/katex.css") (resources.Get "css/main.css") | resources.Concat "css/site.css" }}
+{{- $css := slice (resources.Get "css/katex.css") (resources.Get "css/main.css") | resources.Concat "css/site.css" }}
 {{- if hugo.IsProduction }}
   {{- $css = $css | minify | fingerprint }}
 {{- end }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}"{{ with $css.Data.Integrity }} integrity="{{ . }}" crossorigin="anonymous"{{ end }}>
 
-<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="32x32">
-<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
 {{- range .AlternativeOutputFormats }}
 <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}">
 {{- end }}

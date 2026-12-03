@@ -7,7 +7,7 @@
 {{- if $page.Content }}{{ $href = $page.RelPermalink }}{{ else }}{{ with $page.Params.link }}{{ $href = . }}{{ end }}{{ end }}
 {{- $title := $page.RenderString $page.Title }}
 <li class="entry">
-  <p class="entry-when">{{ partial "when.html" $page }}</p>
+  <p class="entry-when">{{- /* a range goes on two lines: start, then end */ -}}{{ replace (partial "when.html" $page | string | htmlEscape) " – " " –<br>" | safeHTML }}{{ with $page.Params.role }}<span class="entry-role">({{ . }})</span>{{ end }}</p>
   <div class="entry-body">
     {{ printf "<h%d class=\"entry-title\">" $level | safeHTML }}
       {{- with $href }}<a href="{{ . }}">{{ $title }}</a>{{ else }}{{ $title }}{{ end -}}

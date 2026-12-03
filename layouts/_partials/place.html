@@ -1,0 +1,63 @@
+{{- /* One place on the photos page: a pile of its first three photos, its
+      name, and the memory. Clicking the pile opens a pop-up with every
+      photo, laid out like prints on a table; without JavaScript it links to the place's own page instead. */ -}}
+{{- $photos := .Resources.ByType "image" }}
+{{- $id := printf "album-%s" (.File.ContentBaseName | urlize) }}
+{{- /* The pile takes the shape of its top photo, so that photo is shown whole. */}}
+{{- $tall := false }}
+{{- with index $photos 0 }}{{ $tall = gt .Height .Width }}{{ end }}
+{{- $crop := cond $tall "450x600 q82" "600x450 q82" }}
+{{- /* Columns in the pop-up: more photos, more columns. */}}
+{{- $n := len $photos }}
+{{- $cols := cond (le $n 1) 1 (cond (eq $n 2) 2 (cond (le $n 6) 3 4)) }}
+<section class="place">
+  <a class="pile{{ if $tall }} pile-tall{{ end }}" href="{{ .RelPermalink }}" data-album="{{ $id }}" aria-label="{{ .Title }}: all {{ len $photos }} photos">
+    {{- range first 3 $photos | collections.Reverse }}
+    {{- $thumb := .Fill $crop }}
+    <img src="{{ $thumb.RelPermalink }}" alt="" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy">
+    {{- end }}
+  </a>
+  <div class="place-body">
+    {{- if not .Params.hideTitle }}
+    <h3 class="place-title">{{ .RenderString .Title }}</h3>
+    {{- end }}
+    <p class="place-when">{{ with .Params.when }}{{ . }} <span aria-hidden="true">·</span> {{ end }}{{ len $photos }} {{ cond (eq (len $photos) 1) "photo" "photos" }}</p>
+    <div class="place-memory">{{ .Content }}</div>
+  </div>
+
+  <dialog class="album" data-cols="{{ $cols }}" id="{{ $id }}" aria-label="{{ .Title }}">
+    <header class="album-header">
+      <div>
+        <p class="album-title">{{ .RenderString .Title }}</p>
+        {{- with .Params.when }}<p class="place-when">{{ . }}</p>{{ end }}
+      </div>
+      <button class="album-close" type="button" aria-label="close" title="close"><span aria-hidden="true">✕</span></button>
+    </header>
+    {{- /* Deal the photos into columns, each one going to whichever column is
+          shortest so far, so the columns come out about the same height. */}}
+    {{- $deal := newScratch }}
+    {{- range $c := seq $cols }}{{ $deal.Set (printf "h%d" $c) 0.0 }}{{ $deal.Set (printf "c%d" $c) slice }}{{ end }}
+    {{- range $photo := $photos }}
+      {{- $best := 1 }}
+      {{- range $c := seq $cols }}
+        {{- if lt ($deal.Get (printf "h%d" $c)) ($deal.Get (printf "h%d" $best)) }}{{ $best = $c }}{{ end }}
+      {{- end }}
+      {{- $deal.Add (printf "c%d" $best) (slice $photo) }}
+      {{- $deal.Set (printf "h%d" $best) (add ($deal.Get (printf "h%d" $best)) (div (float $photo.Height) $photo.Width)) }}
+    {{- end }}
+    <div class="photos">
+      {{- range $c := seq $cols }}
+      <div class="album-col">
+        {{- range $deal.Get (printf "c%d" $c) }}
+        {{- $shown := .Fit "1600x1600 q85" }}
+        {{- /* the description is the file's name: 02-berlin_wall.jpg reads "berlin wall" */}}
+        {{- $desc := .Name | path.BaseName | replaceRE `^\d+[-_]?` "" | replaceRE `[_-]+` " " }}
+        <figure>
+          <img src="{{ $shown.RelPermalink }}" alt="{{ $desc }}" title="{{ $desc }}" width="{{ $shown.Width }}" height="{{ $shown.Height }}" loading="lazy">
+        </figure>
+        {{- end }}
+      </div>
+      {{- end }}
+    </div>
+  </dialog>
+</section>

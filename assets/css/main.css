@@ -2,47 +2,62 @@
    Site styles
    -----------------------------------------------------------------------------
    The tokens in :root control colour, type and spacing everywhere.
-   Colours are written as light-dark(<light theme>, <dark theme>).
+   Colours are written as light-dark(<day>, <night>). The site opens at
+   night; clicking the sky above the tree switches to day and back.
    ========================================================================== */
 
 :root {
   /* Colour */
-  --paper:  light-dark(#fbfaf7, #141312);  /* background */
-  --ink:    light-dark(#1c1b19, #e9e6df);  /* text */
-  --ink-2:  light-dark(#46423c, #c9c4ba);  /* secondary text */
-  --muted:  light-dark(#6b665e, #9d978c);  /* dates, labels */
-  --rule:   light-dark(#e4dfd6, #2c2926);  /* hairlines */
-  --wash:   light-dark(#f2efe8, #1d1b19);  /* code background */
-  --accent: light-dark(#b3391c, #ec8c6c);  /* the red ink */
+  --paper:  light-dark(#fcfcfa, #101214);  /* background */
+  --ink:    light-dark(#3b4044, #e4e7e9);  /* text */
+  --ink-2:  light-dark(#494e52, #c3c8cc);  /* secondary text */
+  --muted:  light-dark(#687076, #8e969c);  /* dates, labels */
+  --rule:   light-dark(#dfe2e4, #2a2e32);  /* hairlines */
+  --wash:   light-dark(#eef0f1, #1b1e21);  /* code background */
+  --accent: light-dark(#23788f, #5fbfdc);  /* links */
 
   /* Type */
-  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --mono:  "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The fonts already on the reader's device: nothing to download. */
+  --sans: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", "Helvetica Neue", "Lucida Grande", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* Layout */
-  --rail:    13rem;    /* sidebar width on wide screens */
+  --rail:    10.5rem;  /* sidebar width on wide screens; must fit the longest link */
   --gutter:  7.25rem;  /* margin column for dates and labels */
   --gap:     1.75rem;  /* space between the margin column and the text */
-  --measure: 35rem;    /* width of the text column */
+  --measure: 33rem;    /* with the two above: the width of the page column */
   --pad:     1.25rem;  /* space at the screen edges */
-  --indent:  0px;      /* how far text sits from the margin column; set below */
+  --col-gap: clamp(1.75rem, 4vw, 4.5rem);  /* space between sidebar and page */
+  --tree:    clamp(8.5rem, 15vw, 13rem);   /* width of the tree on the right */
 
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"]  { color-scheme: dark; }
 
-/* Browsers from before 2024 don't know light-dark(); they get the light theme. */
+/* While the sky is changing, colours fade instead of snapping. */
+.theme-fade body,
+.theme-fade body *:not(.sky *):not(.tree-pic *) {
+  transition: background-color 1.3s ease, color 1.3s ease, border-color 1.3s ease,
+    text-decoration-color 1.3s ease, opacity 1.3s ease !important;
+}
+
+/* Browsers from before 2024 don't know light-dark(); they get plain values. */
 @supports not (color: light-dark(#000, #fff)) {
   :root {
-    --paper: #fbfaf7; --ink: #1c1b19; --ink-2: #46423c; --muted: #6b665e;
-    --rule: #e4dfd6; --wash: #f2efe8; --accent: #b3391c;
+    --paper: #101214; --ink: #e4e7e9; --ink-2: #c3c8cc; --muted: #8e969c;
+    --rule: #2a2e32; --wash: #1b1e21; --accent: #5fbfdc;
   }
 }
 
 @media (min-width: 45em) {
-  :root { --pad: 2rem; --indent: calc(var(--gutter) + var(--gap)); }
+  :root { --pad: 2rem; }
+}
+
+/* Mid-width windows (half a laptop screen, a tablet): keep the sidebar, but
+   tighten the columns so the text still has room. */
+@media (min-width: 50em) and (max-width: 69.99em) {
+  :root { --rail: 10rem; --gutter: 5.5rem; --gap: 1.25rem; --pad: 1.5rem; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -60,33 +75,39 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: 1.125rem;
-  line-height: 1.6;
-  font-optical-sizing: auto;
-  text-rendering: optimizeLegibility;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 
 @media (min-width: 45em) {
-  body { font-size: 1.1875rem; }
+  body { font-size: 1.125rem; }
 }
 
 a {
-  color: inherit;
+  color: var(--accent);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
   text-underline-offset: 0.2em;
-  transition: color 0.15s, text-decoration-color 0.15s;
+  transition: color 0.15s;
 }
 
-a:hover { color: var(--accent); text-decoration-color: currentColor; }
+a:hover { color: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
 ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 
 img, svg, video { max-width: 100%; height: auto; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 .skip-link {
   position: absolute;
@@ -96,64 +117,185 @@ img, svg, video { max-width: 100%; height: auto; }
   padding: 0.5rem 0.75rem;
   background: var(--ink);
   color: var(--paper);
-  font: 500 0.8rem/1 var(--mono);
+  font: 500 0.8rem/1 var(--sans);
   text-decoration: none;
 }
 
 .skip-link:focus { top: 1rem; }
 
 /* ---------------------------------------------------------------------------
-   Layout: a sidebar ("rail") beside the page on wide screens,
-   a header above it on narrow ones.
+   Layout: the menu runs across the top. On wide screens the name, tagline
+   and links sit in a sidebar ("rail") to the left; on narrow ones they sit
+   above the menu.
    ------------------------------------------------------------------------- */
 
 .shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  /* The page is only as tall as its content (or the shortest the tree can
+     be). For "at least one screen tall", add: min-height: 100dvh; */
   max-width: calc(var(--gutter) + var(--gap) + var(--measure) + 2 * var(--pad));
   margin: 0 auto;
   padding: 0 var(--pad);
+  overflow-x: clip;   /* the sky's glow may spill past the edge; never scroll sideways for it */
 }
 
 .main { flex: 1 0 auto; padding-bottom: 3.5rem; }
 
 .page { max-width: calc(var(--gutter) + var(--gap) + var(--measure)); }
 
-@media (min-width: 70em) {
+@media (min-width: 50em) {
   .shell {
     display: grid;
     grid-template-columns: var(--rail) minmax(0, calc(var(--gutter) + var(--gap) + var(--measure)));
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto 1fr;
     justify-content: center;
-    column-gap: clamp(2.5rem, 4vw, 4.5rem);
+    column-gap: var(--col-gap);
     max-width: none;
   }
 
-  .rail   { grid-column: 1; grid-row: 1 / span 2; }
-  .main   { grid-column: 2; padding-top: 5rem; }
-  .footer { grid-column: 2; }
+  /* The menu sits over the page column; the sidebar starts below its rule. */
+  .nav    { grid-column: 2; grid-row: 1; }
+  .rail   { grid-column: 1; grid-row: 2; }
+  .main   { grid-column: 2; grid-row: 2; }
 }
 
 /* ---------------------------------------------------------------------------
-   Rail: name, navigation, links
+   The tree: runs down the right of the page, top to bottom, on wide screens.
+   ------------------------------------------------------------------------- */
+
+.tree { display: none; }
+
+@media (min-width: 64em) {
+  .shell {
+    grid-template-columns: var(--rail) minmax(0, calc(var(--gutter) + var(--gap) + var(--measure))) var(--tree);
+  }
+
+  .tree {
+    display: flex;
+    flex-direction: column;
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  /* Each drawing exists twice, night and day, stacked; one is shown. They
+     sit back a little from the text. */
+  .tree-pic { position: relative; z-index: 1; display: grid; flex: none; width: 100%; }
+  .tree-pic img { display: block; grid-area: 1 / 1; width: 100%; height: auto; }
+  /* Changing theme: the day drawing fades in or out on top of the night one,
+     which only disappears once it is fully covered. A plain cross-fade
+     would let the page show through both halfway. */
+  .tree-pic .night { opacity: 0.82; transition: opacity 0s; }
+  .tree-pic .day { opacity: 0; transition: opacity 1.3s ease; }
+  [data-theme="light"] .tree-pic .night { transition: opacity 0s 1.3s; }
+  [data-theme="light"] .tree-pic .night { opacity: 0; }
+  [data-theme="light"] .tree-pic .day { opacity: 0.9; }
+
+  /* Bare bark fills the whole length... */
+  /* at least long enough for the first resident (a 260 x 310 drawing) */
+  .tree-trunk { position: relative; flex: 1 0 auto; min-height: calc(var(--tree) * 310 / 260 + 0.75rem); opacity: 0.85; }
+
+  /* Inside the trunk the fading is done once, on the whole trunk, so the
+     bark's own details can't show through the sections drawn over it. */
+  .tree-trunk .tree-pic .night, [data-theme="light"] .tree-trunk .tree-pic .day { opacity: 1; }
+  [data-theme="light"] .tree-trunk .tree-pic .night { opacity: 0; }
+
+  .tree-trunk::before,
+  .tree-trunk::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(../images/tree/night/bark.svg) top center / 100% auto repeat-y;
+    transition: opacity 0s;
+  }
+
+  .tree-trunk::after { background-image: url(../images/tree/day/bark.svg); opacity: 0; transition: opacity 1.3s ease; }
+  [data-theme="light"] .tree-trunk::before { opacity: 0; transition: opacity 0s 1.3s; }
+  [data-theme="light"] .tree-trunk::after { opacity: 1; }
+
+  .tree-note {
+    margin: 0.4rem 0 1.5rem;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .tree-note a { color: var(--muted); text-decoration-color: var(--rule); }
+  .tree-note a:hover { color: var(--accent); }
+
+  /* The sky: a button. The moon sits level with the menu; clicking sets it
+     and brings the sun up on the right. */
+  .sky {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 4.5rem;   /* how far the top of the tree sits below the top of the page */
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* A soft glow of sky colour behind the moon or sun, fading out all round. */
+  .sky::before,
+  .sky::after {
+    content: "";
+    position: absolute;
+    inset: 0 -4rem -10rem;
+    background: radial-gradient(ellipse 50% 100% at 50% 0%, #1a2440, transparent 100%);
+    transition: opacity 1.3s ease;
+  }
+
+  .sky::after { background-image: radial-gradient(ellipse 50% 100% at 50% 0%, #b5dbf5, transparent 100%); opacity: 0; }
+  [data-theme="light"] .sky::before { opacity: 0; }
+  [data-theme="light"] .sky::after { opacity: 1; }
+
+  .sky svg { position: absolute; z-index: 1; transition: transform 1.5s cubic-bezier(0.45, 0, 0.25, 1), opacity 1.2s ease; }
+  .sky-stars { inset: 0; width: 100%; color: #d6b25e; }
+  .sky-crows { inset: 0; width: 100%; color: #33383d; opacity: 0; }
+  .sky-moon { top: 1.85rem; left: 10%; width: 1.8rem; color: #e3c56f; }
+  .sky-sun { top: 1.55rem; right: 9%; width: 2.4rem; color: #f0b429; opacity: 0; transform: translateY(9rem); }
+  .sky:hover .sky-moon, .sky:hover .sky-sun { filter: brightness(1.15); }
+
+  [data-theme="light"] .sky-stars { opacity: 0; }
+  [data-theme="light"] .sky-crows { opacity: 0.85; }
+  [data-theme="light"] .sky-moon { opacity: 0; transform: translateY(9rem) rotate(-25deg); }
+  [data-theme="light"] .sky-sun { opacity: 1; transform: none; }
+
+  /* ...and the sections sit on top of it, spread out evenly. Sections that
+     don't fit wrap into a second column, which is hidden, so none is ever
+     cut in half. */
+  .tree-sections {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-flow: column wrap;
+    justify-content: space-around;
+    align-content: flex-start;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* A sliver that takes the first place in the column, so that even the first
+     section moves out of sight, rather than being cut off, when it doesn't fit. */
+  .tree-sections::before { content: ""; flex: none; width: 100%; height: 1px; }
+
+  /* overlap neighbours by a pixel so no hairline shows where sections meet */
+  .tree-sections .tree-pic { margin-bottom: -1px; }
+}
+
+/* ---------------------------------------------------------------------------
+   Rail: name, tagline, links
    ------------------------------------------------------------------------- */
 
 .rail {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0.9rem 1rem;
-  margin-bottom: 2.75rem;
-  padding: 1.25rem 0 0.9rem;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--mono);
-  font-size: 0.8125rem;
+  padding-top: 1.5rem;
+  font-size: 0.9rem;
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.6rem;
   color: var(--ink);
@@ -161,16 +303,6 @@ img, svg, video { max-width: 100%; height: auto; }
 }
 
 .brand:hover { color: var(--ink); }
-
-.mark {
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.4;
-  stroke-linejoin: round;
-}
 
 .brand-photo {
   flex: none;
@@ -181,36 +313,13 @@ img, svg, video { max-width: 100%; height: auto; }
 }
 
 .brand-name {
-  font-family: var(--serif);
-  font-size: 1.3rem;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .tagline { display: none; }
-
-.nav { grid-column: 1 / -1; grid-row: 2; }
-
-.nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.nav a { position: relative; color: var(--muted); text-decoration: none; }
-.nav a:hover, .nav a[aria-current] { color: var(--ink); }
-
-.nav a[aria-current] {
-  text-decoration: underline 1.5px var(--accent);
-  text-underline-offset: 0.5em;
-}
-
-.rail-end { grid-column: 2; grid-row: 1; display: flex; }
-.rail .links { display: none; }
+.rail .links { margin-top: 0.75rem; }
 
 .links {
   display: flex;
@@ -221,122 +330,131 @@ img, svg, video { max-width: 100%; height: auto; }
   list-style: none;
 }
 
-.links a { color: var(--muted); text-decoration: none; }
-.links a:hover { color: var(--accent); }
-
-.theme-toggle {
+.links a {
   display: inline-flex;
-  margin: -0.4rem;
-  padding: 0.4rem;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink-2);
+  text-decoration: none;
 }
 
-.theme-toggle:hover { color: var(--ink); }
+.links a:hover { color: var(--accent); }
+.icon { flex: none; width: 1rem; height: 1rem; }
 
-@media (min-width: 70em) {
+@media (min-width: 50em) {
   .rail {
     position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    height: 100vh;
-    height: 100dvh;
-    /* The negative margin makes room for the current-page dot beside the nav. */
-    margin: 0 0 0 -1.25rem;
-    padding: 5rem 0 2.25rem 1.25rem;
-    overflow-y: auto;
-    border: 0;
+    top: 2rem;
+    align-self: start;
+    padding: 0 0 2.25rem;
   }
 
-  .brand { flex-direction: column; align-items: flex-start; gap: 1.1rem; }
-  .mark { width: 2.2rem; height: 2.2rem; stroke-width: 1.2; }
-  .brand-photo { width: 9rem; height: 9rem; border-radius: 4px; }
-  .brand-name { font-size: 1.65rem; }
+  .brand { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; }
+  .brand-photo { width: 100%; height: auto; aspect-ratio: 1; border-radius: 4px; }
+  .brand-name { font-size: 1.3rem; }
 
   .tagline {
     display: block;
-    margin: 0.55rem 0 0;
-    font-family: var(--serif);
-    font-size: 1.02rem;
-    font-style: italic;
-    line-height: 1.4;
-    color: var(--muted);
+    margin: 0.6rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-2);
   }
 
-  .nav { margin-top: 2.75rem; }
-  .nav ul { flex-direction: column; gap: 0.4rem; }
-  .nav a[aria-current] { text-decoration: none; }
+  .rail .links { flex-direction: column; gap: 0.4rem; margin-top: 0.8rem; }
+}
 
-  .nav a[aria-current]::before {
-    content: "";
-    position: absolute;
-    top: 0.5em;
-    left: -1rem;
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: var(--accent);
-  }
+/* ---------------------------------------------------------------------------
+   Menu
+   ------------------------------------------------------------------------- */
 
-  .rail-end { flex-direction: column; align-items: flex-start; gap: 1.1rem; margin-top: auto; }
-  .rail .links { display: flex; flex-direction: column; }
+.nav {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: calc(var(--gutter) + var(--gap) + var(--measure));
+  margin-bottom: 2.75rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+.nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav a { color: var(--ink-2); text-decoration: none; }
+.nav a:hover, .nav a[aria-current] { color: var(--ink); }
+
+.nav a[aria-current] {
+  text-decoration: underline 1.5px var(--accent);
+  text-underline-offset: 0.5em;
+}
+
+/* Night/day button at the end of the menu, only when the tree (whose sky is
+   the usual switch) is hidden. Shows the moon at night and the sun by day. */
+.theme-toggle {
+  display: inline-flex;
+  flex: none;
+  margin: -0.3rem -0.4rem;
+  padding: 0.4rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.toggle-moon { color: #d6b25e; }
+.toggle-sun { display: none; color: #e0a020; }
+[data-theme="light"] .toggle-moon { display: none; }
+[data-theme="light"] .toggle-sun { display: block; }
+
+@media (min-width: 64em) {
+  .theme-toggle { display: none; }
+}
+
+@media (min-width: 50em) {
+  .nav { margin-bottom: 2.5rem; padding-top: 2rem; }
 }
 
 /* ---------------------------------------------------------------------------
    Page header
    ------------------------------------------------------------------------- */
 
-.page-header { margin-bottom: 2.25rem; }
+.page-header { margin-bottom: 1.25rem; }
 
 .page-title {
   margin: 0;
-  font-size: clamp(2.1rem, 1.5rem + 2.2vw, 2.8rem);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.6rem, 1.4rem + 1vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
 .kicker {
-  margin: 0 0 0.9rem;
-  font: 400 0.78rem/1.6 var(--mono);
+  margin: 0 0 0.6rem;
+  font: 400 0.875rem/1.6 var(--sans);
   color: var(--muted);
 }
 
 .kicker a { text-decoration: none; }
 
 .lede {
-  margin: 1rem 0 0;
-  font-size: 1.2rem;
+  margin: 0.75rem 0 0;
+  font-size: 1.15rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
 }
 
-/* On wider screens the header sits in the text column, and the kicker
-   (section and date) hangs in the margin beside the title. */
-@media (min-width: 45em) {
-  .page-header {
-    display: grid;
-    grid-template-columns: var(--gutter) minmax(0, 1fr);
-    column-gap: var(--gap);
-    align-items: baseline;
-  }
-
-  .page-header > * { grid-column: 2; }
-  .page-header > .kicker { grid-column: 1; grid-row: 1; margin: 0; }
-}
-
 /* ---------------------------------------------------------------------------
    Prose: Markdown content
    ------------------------------------------------------------------------- */
-
-.prose > * { margin-left: var(--indent); }
-.prose > :is(h2, dl) { margin-left: 0; }
 
 .prose p,
 .prose ul,
@@ -354,29 +472,21 @@ img, svg, video { max-width: 100%; height: auto; }
 .prose h2,
 .block-title {
   display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin-top: 2.75rem;
-  margin-bottom: 1.4rem;
-  font: 500 0.75rem/1.2 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.prose h2::after,
-.block-title::after {
-  content: "";
-  flex: 1;
-  order: 1;
-  border-top: 1px solid var(--rule);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .prose h3 {
-  margin-top: 2.25rem;
+  margin-top: 2rem;
   margin-bottom: 0.6rem;
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -389,7 +499,7 @@ img, svg, video { max-width: 100%; height: auto; }
 /* Definition lists (a date, then ": text" on the next line) put the date
    in the margin. Used for news, education, experience and so on. */
 .prose dl { margin-top: 0; margin-bottom: 1.1rem; }
-.prose dt { font: 400 0.78rem/1.6 var(--mono); color: var(--muted); }
+.prose dt { font: 400 0.875rem/1.6 var(--sans); color: var(--muted); }
 .prose dd { margin: 0.1rem 0 1.15rem; }
 .prose dd:last-child { margin-bottom: 0; }
 .prose dd > p { margin: 0; }
@@ -437,7 +547,7 @@ img, svg, video { max-width: 100%; height: auto; }
 .prose th {
   padding: 0.4rem 1.25rem 0.4rem 0;
   border-bottom: 1px solid var(--muted);
-  font: 500 0.72rem/1.4 var(--mono);
+  font: 500 0.72rem/1.4 var(--sans);
   letter-spacing: 0.08em;
   text-align: left;
   text-transform: uppercase;
@@ -460,6 +570,10 @@ img, svg, video { max-width: 100%; height: auto; }
 
 .footnotes hr { display: none; }
 .footnote-ref, .footnote-backref { color: var(--accent); text-decoration: none; }
+
+/* The cv page: the pdf, embedded. */
+.cv-download { font-size: 0.9rem; }
+.cv-embed { display: block; width: 100%; height: 85vh; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
 
 /* ---------------------------------------------------------------------------
    Code
@@ -513,14 +627,12 @@ pre {
    Lists of entries: research, projects, posts
    ------------------------------------------------------------------------- */
 
-.block { margin-top: 3.5rem; }
+.block { margin-top: 2.5rem; }
 .block .block-title { margin-top: 0; }
 
 .block-more {
-  order: 2;
+  font-size: 0.875rem;
   font-weight: 400;
-  letter-spacing: 0.02em;
-  text-transform: none;
   color: var(--muted);
   text-decoration: none;
 }
@@ -528,43 +640,52 @@ pre {
 .block-more:hover { color: var(--accent); }
 
 .entries { margin: 0; padding: 0; list-style: none; }
-.prose + .entries { margin-top: 2.75rem; }
-.entry { margin-bottom: 2.1rem; }
+.prose + .entries { margin-top: 2rem; }
+.entry { margin-bottom: 1.75rem; }
 .entry:last-child { margin-bottom: 0; }
 
 .entry-when {
   margin: 0 0 0.15rem;
-  font: 400 0.78rem/1.6 var(--mono);
+  font: 400 0.875rem/1.6 var(--sans);
   color: var(--muted);
 }
 
+/* what the work was (thesis, internship...), under the dates */
+.entry-role { display: block; margin-top: 0.75rem; font-style: italic; line-height: 1.35; }
+
 .entry-title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.005em;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.35;
   text-wrap: balance;
 }
 
-/* A title that links to a write-up gets a faint underline. */
-.entry-title a { text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-.entry-title a:hover { text-decoration-color: currentColor; }
-
 .entry-authors,
 .entry-venue {
-  margin: 0.2rem 0 0;
-  font-size: 1rem;
+  /* smaller and greyer than the description, so the three read as tiers */
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--muted);
 }
+.entry-venue + .entry-authors { margin-top: 0.4rem; }
+/* inside the italic line, emphasis (a journal name) turns upright */
+.entry-venue em { font-style: normal; }
+.entry-venue strong { font-weight: 600; color: var(--ink-2); }
 
-.entry-authors strong { font-weight: 600; color: var(--ink); }
+.entry-authors strong { font-weight: 600; color: var(--ink-2); }
 .entry-venue { font-style: italic; }
+
+/* names in the byline: coloured, underlined only on hover */
+.entry-authors a,
+.entry-venue a { text-decoration: none; }
+.entry-authors a:hover,
+.entry-venue a:hover { text-decoration: underline; }
 
 .entry-tags {
   margin: 0.3rem 0 0;
-  font: 400 0.78rem/1.6 var(--mono);
+  font: 400 0.875rem/1.6 var(--sans);
   color: var(--muted);
 }
 
@@ -572,7 +693,7 @@ pre {
 .page-header .entry-venue { margin-top: 0.75rem; font-size: 1.05rem; }
 .page-header .entry-authors + .entry-venue { margin-top: 0.1rem; }
 
-.entry-summary { margin-top: 0.4rem; font-size: 1.03rem; line-height: 1.55; color: var(--ink-2); }
+.entry-summary { margin-top: 0.6rem; font-size: 1rem; line-height: 1.55; color: var(--ink-2); }
 .entry-summary p { margin: 0; }
 
 .entry-links {
@@ -580,7 +701,7 @@ pre {
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
   margin: 0.6rem 0 0;
-  font: 400 0.78rem/1.6 var(--mono);
+  font: 400 0.875rem/1.6 var(--sans);
 }
 
 .entry-links a { color: var(--accent); text-decoration: none; }
@@ -589,7 +710,7 @@ pre {
 
 .page-header .entry-links { margin-top: 1rem; }
 
-.empty { margin-left: var(--indent); color: var(--muted); font-style: italic; }
+.empty { color: var(--muted); font-style: italic; }
 
 @media (min-width: 45em) {
   .entry {
@@ -603,33 +724,172 @@ pre {
 }
 
 /* ---------------------------------------------------------------------------
-   Footer
+   Photos: a pile of prints per place, and each place's own page
    ------------------------------------------------------------------------- */
 
-.footer {
-  max-width: calc(var(--gutter) + var(--gap) + var(--measure));
-  padding: 1.25rem 0 2.5rem;
-  border-top: 1px solid var(--rule);
-  font: 400 0.75rem/1.6 var(--mono);
-  color: var(--muted);
+.places { display: grid; gap: 3.5rem; margin-top: 2.5rem; }
+.places-title { margin-top: 4.5rem; scroll-margin-top: 1.5rem; }
+
+.place { display: grid; gap: 1.5rem; }
+
+.pile {
+  position: relative;
+  display: block;
+  width: min(100%, 15rem);
+  aspect-ratio: 4 / 3;
+  margin: 0.75rem 1rem;
 }
 
-.footer p { margin: 0; }
-.footer .links { margin-bottom: 0.5rem; }
+.pile-tall { width: min(100%, 11.5rem); aspect-ratio: 3 / 4; margin-inline: auto; }
 
-@media (min-width: 70em) {
-  .footer .links { display: none; }
+.pile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0.3rem solid #ecebe6;
+  border-radius: 2px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
+  transition: transform 0.25s ease;
 }
+
+/* The last image is the first photo, on top of the pile. */
+.pile img:nth-last-child(3) { transform: rotate(-6deg) translate(-5%, 3%); }
+.pile img:nth-last-child(2) { transform: rotate(4.5deg) translate(5%, -2%); }
+.pile img:nth-last-child(1) { transform: rotate(-1.5deg); }
+
+.pile:hover img:nth-last-child(3),
+.pile:focus-visible img:nth-last-child(3) { transform: rotate(-11deg) translate(-16%, 5%); }
+.pile:hover img:nth-last-child(2),
+.pile:focus-visible img:nth-last-child(2) { transform: rotate(9deg) translate(16%, -3%); }
+.pile:hover img:nth-last-child(1),
+.pile:focus-visible img:nth-last-child(1) { transform: rotate(0deg) scale(1.02); }
+
+.place-title { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.place-when { margin: 0.15rem 0 0.6rem; font-size: 0.875rem; color: var(--muted); }
+.place-memory { color: var(--ink-2); }
+.place-memory p { margin: 0 0 0.75rem; text-wrap: pretty; }
+.place-memory p:last-child { margin-bottom: 0; }
+
+@media (min-width: 45em) {
+  /* the wide gap leaves room for the pile to fan out on hover */
+  .place { grid-template-columns: 17rem minmax(0, 1fr); align-items: center; gap: 3.75rem; }
+}
+
+/* The pop-up that opens when a pile is clicked. */
+.album {
+  /* as wide as its columns need, and only as tall as its photos */
+  width: min(calc(var(--cols) * 25rem + 4rem), 96vw);
+  max-width: none;
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 0 clamp(1rem, 3vw, 2rem) 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.album::backdrop { background: rgb(0 0 0 / 0.75); }
+
+.album-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0 0.9rem;
+  background: var(--paper);
+}
+
+.album-title { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+.album-header .place-when { margin: 0.1rem 0 0; }
+
+.album-close {
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.album-close:hover { color: var(--ink); border-color: var(--muted); }
+.album .photos { margin-top: 0.25rem; }
+html:has(dialog.album[open]) { overflow: hidden; }
+
+/* Photos sit side by side in rows of roughly equal height: each one's width
+   is in proportion to its shape (--r is its width divided by its height). */
+.photos { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; --row: 15rem; }
+.photos::after { content: ""; flex: 100 1 0; }   /* keeps the last row from stretching */
+.photos figure { flex: var(--r, 1.33) 1 calc(var(--r, 1.33) * var(--row)); min-width: min(100%, 9rem); margin: 0; }
+.photos img { display: block; width: 100%; height: auto; border-radius: 3px; }
+/* In the pop-up the photos are laid out like prints on a table: in columns,
+   each at its own shape, a little askew. */
+.album { --cols: 3; }
+.album[data-cols="1"] { --cols: 1; }
+.album[data-cols="2"] { --cols: 2; }
+.album[data-cols="4"] { --cols: 4; }
+
+.album .photos {
+  display: flex;
+  align-items: center;      /* a shorter column sits centred beside the others */
+  gap: 1.1rem;
+  margin-top: 0.5rem;
+  padding: 0.4rem;
+}
+
+.album-col { flex: 1 1 0; min-width: 0; }
+.album-col figure:last-child { margin-bottom: 0; }
+
+.album .photos::after { content: none; }
+
+.album .photos figure {
+  margin: 0 0 1.1rem;
+  border: 0.35rem solid #ecebe6;
+  border-radius: 2px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.4);
+  transform: rotate(-0.9deg);
+}
+
+.album-col:nth-child(even) figure { transform: rotate(0.8deg); }
+.album-col figure:nth-child(even) { transform: rotate(0.5deg) translateX(0.1rem); }
+.album-col:nth-child(even) figure:nth-child(even) { transform: rotate(-1.1deg); }
+.album-col:nth-child(3n) figure:first-child { transform: rotate(-0.3deg); }
+.album .photos img { border-radius: 0; }
+
+/* A lone photo, or a pair, shouldn't be taller than the window. */
+.album[data-cols="1"] .photos figure,
+.album[data-cols="2"] .photos figure { width: fit-content; margin-inline: auto; }
+.album[data-cols="1"] .photos img,
+.album[data-cols="2"] .photos img { width: auto; max-width: 100%; max-height: 74vh; }
+
+@media (max-width: 44.99em) {
+  .album { --cols: 1 !important; }
+  .album .photos { flex-direction: column; align-items: stretch; }
+  .album-col + .album-col { margin-top: 1.1rem; }
+}
+.photos figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
 
 /* ---------------------------------------------------------------------------
    Print and motion
    ------------------------------------------------------------------------- */
 
 @media print {
-  :root { color-scheme: light; }
-  .nav, .rail-end, .footer .links, .skip-link { display: none; }
+  :root, :root[data-theme] { color-scheme: light; }
+  .nav, .rail .links, .skip-link, .tree { display: none; }
   .shell { display: block; max-width: none; padding: 0; }
-  .rail { position: static; height: auto; margin-bottom: 1.5rem; padding: 0; border: 0; }
+  .rail { position: static; margin-bottom: 1.5rem; padding: 0; }
   body { font-size: 11pt; }
   a { text-decoration: none; }
 }

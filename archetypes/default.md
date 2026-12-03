@@ -10,6 +10,6 @@ summary: ""
 # featured: true              # also show on the home page
 # links:
 #   pdf: /papers/example.pdf  # files in static/ are served from the site root
-#   code: https://github.com/gnshb/example
+#   repo: https://github.com/gnshb/example
 # draft: true                 # hide from the published site
 ---

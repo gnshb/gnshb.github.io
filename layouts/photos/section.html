@@ -1,0 +1,44 @@
+{{- /* The photos page: one pile of photos per place, with what I remember of
+      it, in sections. */ -}}
+{{ define "main" }}
+<article class="page">
+  <header class="page-header">
+    <h1 class="page-title">{{ .RenderString .Title }}</h1>
+  </header>
+  {{- with .Content }}
+  <div class="prose">
+    {{- . }}
+  </div>
+  {{- end }}
+
+  {{- /* Places with no `group` come first. Then one headed section for each
+        group listed under `groups` in content/photos/_index.md, in that
+        order. A group with `byDate: true` is sorted newest first by each
+        place's `date`; the others by `weight`. */}}
+  {{- $grouped := where .Pages "Params.group" "in" (apply (.Params.groups | default slice) "index" "." "name") }}
+  {{- with .Pages | complement $grouped }}
+  <div class="places">
+    {{- range . }}{{ partial "place.html" . }}{{ end }}
+  </div>
+  {{- end }}
+
+  {{- range .Params.groups }}
+    {{- $places := where $.Pages "Params.group" .name }}
+    {{- if .byDate }}{{ $places = sort $places "Date" "desc" }}{{ end }}
+    {{- with $places }}
+  <h2 class="block-title places-title" id="{{ (index . 0).Params.group | urlize }}">{{ (index (where $.Params.groups "name" (index . 0).Params.group) 0).title }}</h2>
+  <div class="places">
+    {{- range . }}{{ partial "place.html" . }}{{ end }}
+  </div>
+    {{- end }}
+  {{- end }}
+
+  {{- with resources.Get "js/album.js" | minify }}
+  <script>{{ .Content | safeJS }}</script>
+  {{- end }}
+
+  {{- if not .Pages }}
+  <p class="empty">nothing here yet.</p>
+  {{- end }}
+</article>
+{{ end }}

@@ -1,0 +1,26 @@
+{{- /* One place: the memory, then every photo in the folder, in filename
+      order. Photos are resized for the web; originals are never published. */ -}}
+{{ define "main" }}
+<article class="page">
+  <header class="page-header">
+    <p class="kicker">
+      <a href="{{ .CurrentSection.RelPermalink }}{{ if eq .Params.group "astronomy" }}#astronomy{{ end }}"><span aria-hidden="true">← </span>{{ .CurrentSection.Title | lower }}</a>
+      {{- with .Params.when }} <span aria-hidden="true">·</span> {{ . }}{{ end }}
+    </p>
+    <h1 class="page-title">{{ .RenderString .Title }}</h1>
+  </header>
+  <div class="prose">
+    {{- .Content }}
+  </div>
+  <div class="photos">
+    {{- range .Resources.ByType "image" }}
+    {{- $shown := .Fit "1600x1600 q85" }}{{/* same size as the pop-up, so each photo is only made once */}}
+    {{- $desc := .Name | path.BaseName | replaceRE `^\d+[-_]?` "" | replaceRE `[_-]+` " " }}
+    <figure style="--r: {{ div (float $shown.Width) $shown.Height | printf "%.3f" | safeCSS }}">
+      <img src="{{ $shown.RelPermalink }}" alt="{{ $desc }}" title="{{ $desc }}" width="{{ $shown.Width }}" height="{{ $shown.Height }}" loading="lazy">
+      {{- with .Params.caption }}<figcaption>{{ $.RenderString . }}</figcaption>{{ end }}
+    </figure>
+    {{- end }}
+  </div>
+</article>
+{{ end }}

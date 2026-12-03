@@ -9,7 +9,7 @@ My personal website. Pages are Markdown files, [Hugo](https://gohugo.io) turns t
    - Windows: `winget install Hugo.Hugo.Extended`
    - Anywhere with Python: `pip install hugo`
 2. **Preview**: run `hugo server` and open <http://localhost:1313>. The page reloads every time you save.
-3. **Publish**: run `./publish.sh "What changed"`. It checks that the site builds, then commits and pushes. On `main`, GitHub rebuilds the live site within a couple of minutes.
+3. **Publish**: run `./publish.sh "What changed"`. It checks that the site builds, strips hidden metadata (location, camera, dates) from every image, then commits and pushes. Always publish with this script rather than a plain `git push`, so no image goes out with metadata; `./strip-metadata.sh` does the stripping on its own. On `main`, GitHub rebuilds the live site within a couple of minutes.
 
 You can also edit files directly on github.com; pushing to `main` from anywhere publishes the site.
 
@@ -18,10 +18,10 @@ You can also edit files directly on github.com; pushing to `main` from anywhere 
 | To change…                      | Edit                                   |
 | ------------------------------- | -------------------------------------- |
 | Name, tagline, links, menu      | `hugo.yaml`                            |
-| Home page                       | `content/_index.md`                    |
-| About page                      | `content/about.md`                     |
+| Home page (the "about" text)    | `content/_index.md`                    |
 | Research                        | `content/research/`, one file per entry |
 | Projects                        | `content/projects/`, one file per entry |
+| Photos                          | `content/photos/`, one folder per place |
 | Colours, fonts, spacing         | the top of `assets/css/main.css`       |
 | Photo, CV, PDFs, images         | add files to `static/`                 |
 
@@ -44,12 +44,13 @@ date: 2026-05-01            # entries are sorted newest first; the year is shown
 period: 2025 – now          # optional: shown instead of the date
 authors: Ganesh Balaji, A. Coauthor   # optional; your name is bolded automatically
 venue: arXiv preprint       # optional
+role: master's thesis      # optional: shown in italics under the date
 summary: One or two sentences about it.
 tags: [python, geometry]    # optional
 featured: true              # optional: also show it on the home page
 links:                      # optional, any labels you like (shown alphabetically)
   pdf: /papers/paper.pdf
-  code: https://github.com/gnshb/example
+  repo: https://github.com/gnshb/example
 ---
 
 Optional write-up. If you write anything here, the entry gets a page of its own
@@ -58,7 +59,7 @@ and its title becomes a link.
 
 - To put an entry first regardless of date, give it `weight: 1` (then `weight: 2`, and so on).
 - To hide an entry without deleting it, add `draft: true`.
-- The home page shows each section's `featured` entries, or its three newest if none are featured. Which sections appear there is set by `homeSections` in `hugo.yaml`.
+- The home page is just its text by default. To preview sections under it, list them in `homeSections` in `hugo.yaml`; each shows its `featured` entries, or its three newest if none are featured.
 
 ### Dates in the margin
 
@@ -82,6 +83,33 @@ Fenced code blocks with a language name get syntax colouring:
 print("hello")
 ```
 ````
+
+## Photos
+
+The photos page shows one pile of photos per place. Each place is a folder in `content/photos/` holding the pictures and an `index.md`:
+
+```yaml
+---
+title: name of the place
+when: march 2025            # optional, shown under the name
+group: personal             # or `astronomy`: its own section further down
+weight: 1                   # personal places: order, smallest first
+date: 2025-04-19            # astronomy trips: sorted by this, newest first
+---
+
+what you remember when you think of this place.
+```
+
+- Name each picture with a number and a short description, e.g. `02-berlin_wall.jpg`. The number sets the order; the description ("berlin wall") is shown when you hover over the photo and is read out by screen readers.
+- The first three pictures make the pile. To put a different one on top, name it `0.jpg`. The pile takes the shape of its top photo. Clicking it opens a pop-up with all of them, laid out like prints on a table.
+- Personal places are ordered by `weight`; astronomy trips by `date`, newest first. The sections and their headings are listed under `groups` in `content/photos/_index.md`.
+- Only resized copies are published, never your original files, and `publish.sh` strips metadata from the originals before they are committed.
+
+## The tree, and night and day
+
+The tree on the right of every page (wide screens only) is a set of drawings in `static/images/tree/`, each in a `night/` and a `day/` version: the canopy, a section of trunk for each resident, bare bark, and the roots. A page shows as many whole sections as fit its length, top to bottom in filename order. They are generated by `python3 tools/draw-tree.py`; edit that script to change what lives on the tree.
+
+The sky above the tree is the theme switch. The site opens at night; clicking the sky sets the moon, brings up the sun and changes the colours to day, and the choice is remembered in the visitor's browser. The colours for both are at the top of `assets/css/main.css`.
 
 ## Adding a page
 
@@ -118,8 +146,7 @@ GitHub Pages must be set to deploy from Actions: in the repository's **Settings 
 
 ## How it's built
 
-- `layouts/`: the HTML templates. `baseof.html` is the frame around every page; `home.html`, `section.html` (lists) and `page.html` (single pages) fill it in; `_partials/` holds the pieces (sidebar, entries, footer).
-- `assets/css/main.css`: all the styles, with colour, type and layout settings at the top. `fonts.css` and `katex.css` are vendored and don't need editing.
-- `assets/js/theme.js`: the light/dark switch, which remembers the visitor's choice.
-- `static/fonts/`: self-hosted [Newsreader](https://github.com/productiontype/Newsreader) and [IBM Plex Mono](https://github.com/IBM/plex) (both SIL Open Font License), plus KaTeX's math fonts.
+- `layouts/`: the HTML templates. `baseof.html` is the frame around every page; `home.html`, `section.html` (lists) and `page.html` (single pages) fill it in; `_partials/` holds the pieces (sidebar, menu, entries, the tree).
+- `assets/css/main.css`: all the styles, with colour, type and layout settings at the top. `katex.css` is vendored and doesn't need editing.
+- `static/fonts/`: KaTeX's math fonts. Text uses the fonts already on the reader's device.
 - `archetypes/default.md`: the template used by `hugo new content`.
