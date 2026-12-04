@@ -33,10 +33,9 @@
 <path d="M232 155v-5.4" fill="none" stroke="#aab4bd" stroke-width="2.4" />
 <path d="M227.2 149.6q4.8 -7.8 9.6 0Z" fill="#c9574d" stroke="#6a625a" stroke-width="1.3" />
 <path d="M122 160q-8 14-4 34M140 160q10 14 8 34" fill="none" stroke="#b9aa98" stroke-width="1.3" stroke-dasharray="3 5"/>
-<path d="M32 155V128" fill="none" stroke="#9a7648" stroke-width="2" />
-<path d="M3 106h58v22h-58Z" fill="#9a7648" stroke="#6a625a" stroke-width="1.2" />
-<text x="32" y="115.5" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#3d362f" stroke="none">vandelay</text>
-<text x="32" y="124.5" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#3d362f" stroke="none">industries</text>
+<path d="M20 155V128" fill="none" stroke="#9a7648" stroke-width="2" />
+<path d="M8 122h28v10h-28Z" fill="#9a7648" stroke="#6a625a" stroke-width="1.2" />
+<path d="M12 125.5h20M12 128.5h14" fill="none" stroke="#3d362f" stroke-width="0.9" />
 <path d="M244 156h12" fill="none" stroke="#8f979e" stroke-width="2" />
 <path d="M250 156v-64" fill="none" stroke="#8f979e" stroke-width="2.6" />
 <path d="M249.4 152v-56" fill="none" stroke="#e3e7ea" stroke-width="0.7" />

@@ -11,8 +11,7 @@ static/images/tree/night/ and static/images/tree/day/:
   roots.svg   the foot of the tree
 
 A few Seinfeld details are tucked in: a puffy shirt on the washing line, a
-marble rye on a fishing line, a falling Junior Mint, a Vandelay Industries
-sign and a Festivus pole.
+marble rye on a fishing line, a falling Junior Mint and a Festivus pole.
 
 Run from the site folder:  python3 tools/draw-tree.py
 """
@@ -245,10 +244,6 @@ def junior_mint(x, y):
 def festivus_pole(x, y, h=64):
     return [path('M%s %sh12' % (x - 6, y), stroke=ALU, sw=2), path('M%s %sv%s' % (x, y, -h), stroke=ALU, sw=2.6),
             path('M%s %sv%s' % (f(x - .6), y - 4, -h + 8), stroke='#e3e7ea', sw=.7)]
-def vandelay(x, y, w=58, h=22):
-    text = '<text x="%s" y="%s" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="%s" stroke="none">%s</text>'
-    return [path('M%s %sV%s' % (x, y + h + 27, y + h), stroke=TAN, sw=2), path('M%s %sh%sv%sh%sZ' % (f(x - w / 2), y, w, h, -w), fill=TAN, sw=1.2),
-            text % (x, y + 9.5, HOLE, 'vandelay'), text % (x, y + 18.5, HOLE, 'industries')]
 
 # ── bare bark, repeated behind the sections ──────────────────────────────────
 s = Section(400)
@@ -406,5 +401,5 @@ for x, y, z in ((44, 155, 1), (206, 156, .8), (232, 155, .6)):
     b.append(path('M%s %sv%s' % (x, y, f(-9 * z)), stroke=CLOUD, sw=2.4))
     b.append(path('M%s %sq%s %s %s 0Z' % (f(x - 8 * z), f(y - 9 * z), f(8 * z), f(-13 * z), f(16 * z)), fill=RED, stroke=LINE, sw=1.3))
 b.append(path('M122 160q-8 14-4 34M140 160q10 14 8 34', stroke=DIM, sw=1.3, extra='stroke-dasharray="3 5"'))
-b += vandelay(32, 106) + festivus_pole(250, 156) + snail(196, 153) + butterfly(214, 118, BLUE) + round_window(130, 70, 8) + fungus(-1, 30, 2) + ivy(1, 10, 70)
+b += [path('M20 155V128', stroke=TAN, sw=2)] + sign(22, 122, 28) + festivus_pole(250, 156) + snail(196, 153) + butterfly(214, 118, BLUE) + round_window(130, 70, 8) + fungus(-1, 30, 2) + ivy(1, 10, 70)
 write('roots.svg', H, b)
